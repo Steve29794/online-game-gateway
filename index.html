@@ -1,201 +1,256 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link href="./output.css" rel="stylesheet" />
-    <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico" />
-    <title>在线游戏门户</title>
+    <meta name="description" content="拾趣街机，收录自制网页小游戏的在线游戏门户。" />
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="stylesheet" href="./output.css" />
+    <title>拾趣街机 · 在线游戏门户</title>
+    <style>
+      :root { color-scheme: light; --paper: #fffaf2; --ink: #29213a; --muted: #685e73; --line: #eae0d7; --orange: #ff9a68; }
+      body { background: var(--paper); color: var(--ink); font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; }
+      [hidden] { display: none !important; }
+      a, button, input { -webkit-tap-highlight-color: transparent; }
+      :focus-visible { outline: 3px solid #7952bd; outline-offset: 4px; }
+      .wrap { max-width: 1248px; }
+      .mono { font-family: ui-monospace, "Cascadia Mono", monospace; letter-spacing: .12em; }
+      .brand-mark { background: var(--orange); box-shadow: 2px 2px 0 var(--ink); }
+      .hero { background: #2b2041; box-shadow: 0 6px 0 #e9d8cb; isolation: isolate; }
+      .hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background-image: radial-gradient(#ab91d3 1px, transparent 1px); background-size: 19px 19px; opacity: .21; mask-image: linear-gradient(90deg, transparent 20%, #000 65%); }
+      .hero-title { font-size: clamp(2.4rem, 5vw, 4.25rem); letter-spacing: -.055em; line-height: 1.1; }
+      .hero-link { background: #ffac79; color: #2b2041; box-shadow: 0 4px 0 #b96248; transition: background .2s, transform .2s, box-shadow .2s; }
+      .hero-link:hover { background: #ffc098; transform: translateY(-2px); box-shadow: 0 6px 0 #b96248; }
+      .hero :focus-visible { outline-color: #ffceaa; }
+      .filter { border: 1px solid var(--line); background: #fffdfa; color: var(--muted); transition: background .18s, border-color .18s; }
+      .filter:hover { border-color: #9c83bc; }
+      .filter[aria-pressed="true"] { background: #352647; border-color: #352647; color: #fff9f4; }
+      .search { border: 1px solid var(--line); background: #fffdfa; }
+      .search:focus-within { border-color: #7952bd; box-shadow: 0 0 0 3px #7952bd24; }
+      .game { border: 1px solid var(--line); background: #fffdfa; box-shadow: 0 3px 0 #f0e5db; }
+      .game-live { transition: transform .2s, box-shadow .2s, border-color .2s; }
+      .game-live:hover { transform: translateY(-4px); box-shadow: 0 7px 0 #eadbce; border-color: #d3b9a6; }
+      .cover { display: block; width: 100%; aspect-ratio: 16 / 9; }
+      .go { background: #ffe2cc; color: #733b24; }
+      .game-live:hover .go { background: #ffd1b2; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+    </style>
   </head>
-  <body class="bg-white">
-    <!-- 导航栏 -->
-    <nav class="bg-blue-600 shadow-lg">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <h1 class="text-2xl font-bold text-white">🎮 游戏门户</h1>
-        </div>
+  <body id="top" class="min-h-screen antialiased">
+    <a class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3" href="#games">跳到游戏库</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+      <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7h10c2 0 3 1.5 3.5 3.5l1 4.5c.6 2.7-2 4.2-3.8 2.5L15 15H9l-2.7 2.5c-1.8 1.7-4.4.2-3.8-2.5l1-4.5C4 8.5 5 7 7 7Z"/><path d="M8 9.5v5M5.5 12h5m5-.5h.01m3 2h.01"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></symbol>
+    </svg>
+    <header class="border-b border-[#eae0d7] bg-[#fffdf8]">
+      <div class="wrap mx-auto flex min-h-18 items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="#top" class="flex shrink-0 items-center gap-3" aria-label="拾趣街机，返回首页">
+          <span class="brand-mark grid size-9 place-items-center rounded-lg border-2 border-[#29213a]">
+            <svg class="size-6 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-pad"/></svg>
+          </span>
+          <span class="text-lg leading-tight font-black">拾趣街机<span class="mono mt-0.5 block text-[9px] font-bold text-[#776681]" aria-hidden="true">PIXEL PLAY</span></span>
+        </a>
+        <nav aria-label="主导航" class="flex items-center gap-5 text-sm font-bold sm:gap-8">
+          <a class="text-[#685e73] hover:text-[#29213a]" href="#top">首页</a>
+          <a class="rounded-lg bg-[#f2eaf9] px-3 py-2 text-[#4c326b] hover:bg-[#e9daf5]" href="#games">游戏库</a>
+        </nav>
       </div>
-    </nav>
+    </header>
 
-    <!-- 搜索区 -->
-    <div class="max-w-7xl mx-auto px-4 py-8">
-      <div class="flex justify-center">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="搜索游戏..."
-          class="w-full max-w-md px-4 py-3 rounded-lg border-2 border-blue-300 focus:outline-none focus:border-blue-500"
-        />
-      </div>
-    </div>
+    <main class="wrap mx-auto px-5 pt-6 sm:px-8 sm:pt-8">
+      <section aria-labelledby="hero-title" class="hero relative grid overflow-hidden rounded-[26px] text-[#fff8ef] md:grid-cols-[1fr_1fr]">
+        <div class="relative z-10 px-6 pt-8 pb-1 sm:px-10 sm:pt-11 md:py-12 lg:px-13">
+          <p class="mono inline-flex items-center gap-2 rounded-md border border-[#745e8f] bg-[#382a50] px-2.5 py-1 text-[11px] font-bold text-[#f9cbab]"><span aria-hidden="true" class="size-1.5 bg-[#ffac79]"></span>自制游戏收藏夹</p>
+          <h1 id="hero-title" class="hero-title mt-4 font-black">给快乐<span class="text-[#ffac79]">投个币</span></h1>
+          <p class="mt-4 max-w-sm text-sm leading-7 text-[#e2d4eb] sm:text-base">把做过的小游戏放在一起。找一款喜欢的，随时开玩。</p>
+          <a href="#games" class="hero-link mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg px-4 text-sm font-black">逛逛游戏库 <svg class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="pointer-events-none relative mx-auto flex w-full max-w-[500px] items-end justify-center px-6 pt-4 md:items-center md:px-2 md:pt-0" aria-hidden="true">
+          <svg viewBox="0 0 440 300" class="block h-auto w-full max-w-[260px] sm:max-w-[350px] md:max-w-[440px]" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="screen-lines" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 4h6" stroke="#665477" stroke-opacity=".36"/></pattern></defs>
+            <path d="M65 103h9v-9h8v9h9v8h-9v9h-8v-9h-9zM358 60h8v-9h8v9h9v8h-9v9h-8v-9h-8zM352 165h7v-7h6v7h7v6h-7v7h-6v-7h-7z" fill="#ffd08c"/>
+            <path d="M105 54h8v8h-8zM326 40h6v6h-6zM395 127h8v8h-8zM105 185h8v8h-8zM51 148h6v6h-6zM325 207h7v7h-7z" fill="#bca0ef"/>
+            <path d="M97 241h246v10h25v12H72v-12h25z" fill="#1f172e"/>
+            <g stroke="#1c142a" stroke-width="5" stroke-linejoin="round">
+              <path d="M142 62l35-22h110l24 23v83l17 30v61l-30 20H151l-9-24z" fill="#8962ca"/>
+              <path d="M151 64l25-24h111l-23 23z" fill="#ebccff"/>
+              <path d="M264 63l23-23 24 23-22 15z" fill="#ae8add"/>
+              <path d="M289 78l22-15v83l-22 13z" fill="#7752b5"/>
+              <path d="M289 159l22-13 17 30-30 15z" fill="#c7a6eb"/>
+              <path d="M298 191l30-15v61l-30 20z" fill="#8f67c7"/>
+              <path d="M151 64h113l25 14v81l9 32v66H151l-17-20v-54l17-28z" fill="#c7a5f2"/>
+              <path d="M151 70h113l15 9v22H151z" fill="#ffb384"/>
+              <path d="M156 105h118v57H156z" fill="#39294f"/>
+              <path d="M134 183l22-21h118l24 29H134z" fill="#f2d5ff"/>
+              <path d="M134 191h164v13H134z" fill="#ffad7d"/>
+              <path d="M162 216h71v30h-71z" fill="#a17cdb" stroke-width="3"/>
+              <path d="M252 214h24v23h-24z" fill="#352646" stroke-width="3"/>
+            </g>
+            <path d="M167 111h95v44h-95z" fill="#251c39"/>
+            <path d="M167 111h95v44h-95z" fill="url(#screen-lines)"/>
+            <path d="M205 119h19v5h5v5h5v15h-9v-5h-21v5h-9v-15h5v-5h5z" fill="#aeedb9"/>
+            <path d="M205 130h5v5h-5zM220 130h5v5h-5z" fill="#251c39"/>
+            <path d="M174 122h4v4h-4zM245 119h4v4h-4zM239 143h4v4h-4z" fill="#ffd18e"/>
+            <text x="216" y="91" fill="#39294f" font-size="13" font-weight="900" font-family="monospace" letter-spacing="3" text-anchor="middle">PIXEL PLAY</text>
+            <ellipse cx="181" cy="178" rx="13" ry="4" fill="#aa83d4"/>
+            <path d="M180 163v14" stroke="#352646" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="180" cy="159" r="7" fill="#fa936d" stroke="#352646" stroke-width="3"/>
+            <ellipse cx="236" cy="175" rx="8" ry="4" fill="#f48871" stroke="#352646" stroke-width="2"/>
+            <ellipse cx="255" cy="179" rx="8" ry="4" fill="#8bdca7" stroke="#352646" stroke-width="2"/>
+            <path d="M259 219h10v3h-10zM262 226h4v6h-4z" fill="#fcd19d"/>
+            <path d="M174 235h6v-6h6v-5h7v5h7v6h6v5h-32z" fill="#edc8ff"/>
+            <path d="M321 100v23m-6-14v19" stroke="#c6a9ec" stroke-width="3"/>
+          </svg>
+        </div>
+      </section>
 
-    <!-- 游戏卡片区 -->
-    <section class="max-w-7xl mx-auto px-4 pb-16">
-      <div id="gameContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- 游戏卡片 1 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition" data-name="坦克动荡">
-          <div class="h-48 bg-gradient-to-br from-red-400 to-orange-400 flex items-center justify-center">
-            <span class="text-6xl">🎯</span>
+      <section id="games" aria-labelledby="games-title" class="scroll-mt-5 pt-10 pb-12 sm:pt-12 sm:pb-15">
+        <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <p class="mono flex items-center gap-2 text-[10px] font-black text-[#87492f]"><span aria-hidden="true" class="size-2 bg-[#df784b]"></span> THE GAME SHELF</p>
+            <h2 id="games-title" class="mt-1 text-3xl font-black tracking-tight sm:text-4xl">游戏库</h2>
           </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">坦克动荡</h3>
-            <p class="text-gray-600 text-sm mb-4">动作 | 多人在线</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game1', '_blank')"
-            >
-              立即游玩
-            </button>
+          <div role="search" class="search flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3.5 text-[#685e73] sm:w-68">
+            <svg class="size-5 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" aria-hidden="true"><use href="#i-search"/></svg>
+            <label for="search-games" class="sr-only">搜索游戏</label>
+            <input id="search-games" type="search" autocomplete="off" placeholder="搜索游戏名称或类型" class="min-w-0 flex-1 py-2.5 text-sm text-[#29213a] outline-none placeholder:text-[#776b80] focus-visible:outline-none" />
           </div>
         </div>
-
-        <!-- 游戏卡片 2 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="极速赛车">
-          <div class="h-48 bg-gradient-to-br from-green-400 to-teal-400 flex items-center justify-center">
-            <span class="text-6xl">🏎️</span>
+        <div class="mt-5 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div id="filters" role="group" aria-label="游戏分类" class="flex flex-wrap gap-2">
+            <button type="button" class="filter min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold" data-category="all" aria-pressed="true">全部游戏</button>
+            <button type="button" class="filter min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold" data-category="动作" aria-pressed="false">动作</button>
+            <button type="button" class="filter min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold" data-category="竞速" aria-pressed="false">竞速</button>
+            <button type="button" class="filter min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold" data-category="益智" aria-pressed="false">益智</button>
+            <button type="button" class="filter min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold" data-category="休闲" aria-pressed="false">休闲</button>
           </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">极速赛车</h3>
-            <p class="text-gray-600 text-sm mb-4">竞速 | 单人</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game2', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
+          <p id="game-count" aria-live="polite" class="text-xs font-medium text-[#685e73]">共 4 款游戏</p>
         </div>
-
-        <!-- 游戏卡片 3 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="益智大师">
-          <div class="h-48 bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center">
-            <span class="text-6xl">🧩</span>
-          </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">益智大师</h3>
-            <p class="text-gray-600 text-sm mb-4">益智 | 休闲</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game3', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
+        <div id="game-grid" class="grid grid-cols-1 gap-4 min-[440px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <article class="game game-live relative overflow-hidden rounded-2xl" data-category="动作" data-keywords="坦克动荡 Tank Trouble 动作 已上架">
+            <div class="relative">
+              <svg class="cover" viewBox="0 0 288 162" aria-hidden="true" shape-rendering="crispEdges">
+                <defs><pattern id="tank-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18V0h18" fill="none" stroke="#8a644c" stroke-opacity=".23"/></pattern></defs>
+                <path fill="#ffb184" d="M0 0h288v162H0z"/><path fill="url(#tank-grid)" d="M0 0h288v162H0z"/>
+                <path d="M20 111V62h34v11H31v38zm170-82h52v10h-52zm65 10h10v61h-10zM211 139h59v11h-59zM56 133h35v10H56z" fill="#d67b60"/>
+                <path d="M145 53h29v8h-29zm52 55h35v8h-35zm-163 11h30v6H34z" fill="#ffd7ae"/>
+                <path d="M91 64h78v8h16v13h39v12h-39v15h-16v9H91v-8H79V72h12z" fill="#41293b"/>
+                <path d="M92 72h74v11H92zm0 30h74v11H92z" fill="#714557"/>
+                <path d="M102 80h56v-7h16v13h10v5h35v5h-35v8h-10v9h-16v-10h-56z" fill="#73a85f"/>
+                <path d="M106 80h52v-7h16v7h-12v8h-56zm71 9h43v5h-43z" fill="#bce78f"/>
+                <path d="M133 89h22v12h-22z" fill="#436b49"/><path d="M91 76h7v3h-7zm12 0h7v3h-7zm13 0h7v3h-7zm-25 30h7v3h-7zm12 0h7v3h-7zm13 0h7v3h-7z" fill="#b17b73"/>
+                <path d="M233 86h6v6h-6zm9-5h4v5h-4zm0 16h4v5h-4z" fill="#fff1bb"/>
+              </svg>
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-[#fff8e9] px-2 py-1 text-[11px] font-black text-[#3d5030]"><span class="size-1.5 rounded-full bg-[#50803e]" aria-hidden="true"></span>已上架</span>
+            </div>
+            <div class="flex min-h-25 items-center justify-between gap-2 px-4 py-4">
+              <div><p class="text-xs font-bold text-[#87553b]">动作</p><h3 class="mt-1 text-lg font-black"><a href="/tank-trouble" class="after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-[#7952bd]">坦克动荡<span class="sr-only">，开始游戏</span></a></h3></div>
+              <span class="go grid size-9 shrink-0 place-items-center rounded-lg" aria-hidden="true"><svg class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow"/></svg></span>
+            </div>
+          </article>
+          <article class="game overflow-hidden rounded-2xl" data-category="竞速" data-keywords="极速赛车 竞速 待上架">
+            <svg class="cover" viewBox="0 0 288 162" aria-hidden="true" shape-rendering="crispEdges">
+              <path fill="#acd9fa" d="M0 0h288v162H0z"/>
+              <path fill="#c7e9ff" d="M0 49h32v-8h32v8h14v8H0zm211-21h18v-8h24v8h22v8h-64z"/>
+              <path fill="#8dbdd2" d="M0 84h26V72h30V60h20V48h22v12h17v12h22v12h30V71h21V57h23v14h31v13h46v33H0z"/>
+              <path fill="#ddedcb" d="M0 93h288v69H0z"/><path fill="#554f67" d="M0 109h288v45H0z"/>
+              <path d="M0 108h288v4H0zm0 41h288v4H0z" fill="#fbede0"/>
+              <path d="M10 132h30v4H10zm56 0h21v4H66zm147 0h29v4h-29zm54 0h21v4h-21z" fill="#edca91"/>
+              <path d="M79 119h25v-12h13V94h51v7h15v12h28v8h9v16h-19v9h-29v-7h-37v7h-30v-9H79z" fill="#382c49"/>
+              <path d="M87 119h24v-10h13v-8h40v7h15v11h29v12h-15v-7h-18v7h-44v-7h-19v7H87z" fill="#f87977"/>
+              <path d="M124 108h39v5h9v6h-55v-6h7z" fill="#9fe2f3"/><path d="M143 106h5v15h-5z" fill="#493d58"/>
+              <path d="M85 121h23v4H85zm113 0h13v4h-13z" fill="#ffdeaa"/><path d="M117 131h9v8h-9zm65 0h9v8h-9z" fill="#a299ad"/>
+            </svg>
+            <div class="flex min-h-25 items-center justify-between gap-2 px-4 py-4"><div><p class="text-xs font-bold text-[#435e7f]">竞速</p><h3 class="mt-1 text-lg font-black">极速赛车</h3></div><span class="shrink-0 rounded-md bg-[#f3edf6] px-2 py-1 text-[11px] font-bold text-[#665670]">待上架</span></div>
+          </article>
+          <article class="game overflow-hidden rounded-2xl" data-category="益智" data-keywords="方块叠叠乐 方块 益智 待上架">
+            <svg class="cover" viewBox="0 0 288 162" aria-hidden="true" shape-rendering="crispEdges">
+              <defs><pattern id="block-dots" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M5 5h2v2H5z" fill="#af88dd"/></pattern></defs>
+              <path fill="#dec6f7" d="M0 0h288v162H0z"/><path fill="url(#block-dots)" d="M0 0h288v162H0z"/>
+              <path d="M59 133h171v11H59z" fill="#c3a0e8"/>
+              <path d="M105 98h29V69h31v-29h29v29h29v60H105z" fill="#4a355e"/>
+              <path d="M111 104h22v19h-22zm28 0h22v19h-22zm0-28h22v22h-22z" fill="#8cdaab"/>
+              <path d="M168 104h22v19h-22zm0-28h22v22h-22zm28 28h21v19h-21z" fill="#f8ab8a"/>
+              <path d="M168 47h22v22h-22zm28 29h21v22h-21z" fill="#ffe19e"/>
+              <path d="M66 51h23V28h49v27h-24v25H66z" fill="#4a355e"/>
+              <path d="M72 57h18v17H72zm24 0h12v17H96zm0-23h15v17H96zm21 0h15v15h-15z" fill="#fa92be"/>
+              <path d="M112 105h20v4h-20zm28-29h20v4h-20zm29-28h20v4h-20zm28 29h19v4h-19zm-28 28h20v4h-20z" fill="#fff1d2" opacity=".7"/>
+              <path d="M45 88h5v-6h5v6h6v5h-6v6h-5v-6h-5zm188-42h5v-6h5v6h6v5h-6v6h-5v-6h-5z" fill="#fff4d8"/>
+            </svg>
+            <div class="flex min-h-25 items-center justify-between gap-2 px-4 py-4"><div><p class="text-xs font-bold text-[#664983]">益智</p><h3 class="mt-1 text-lg font-black">方块叠叠乐</h3></div><span class="shrink-0 rounded-md bg-[#f3edf6] px-2 py-1 text-[11px] font-bold text-[#665670]">待上架</span></div>
+          </article>
+          <article class="game overflow-hidden rounded-2xl" data-category="休闲" data-keywords="像素贪吃蛇 贪吃蛇 休闲 待上架">
+            <svg class="cover" viewBox="0 0 288 162" aria-hidden="true" shape-rendering="crispEdges">
+              <defs><pattern id="snake-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="#baebce" d="M0 0h12v12H0zm12 12h12v12H12z"/></pattern></defs>
+              <path fill="#a6e2bf" d="M0 0h288v162H0z"/><path fill="url(#snake-grid)" d="M0 0h288v162H0z"/>
+              <path fill="#d3f0b3" d="M28 115h17v9H28zm209-81h18v8h-18zm16 85h18v9h-18zM39 45h11v7H39z"/>
+              <path d="M71 100h54V53h58v-7h34v9h12v34h-12v9h-34v-9h-24v46H71z" fill="#334d46"/>
+              <path d="M77 106h54V59h58v-7h22v9h12v22h-12v9h-22v-9h-36v46H77z" fill="#53af70"/>
+              <path d="M78 107h53v-5h6V60h53v-7h20v6h-15v7h-53v49H78z" fill="#81d58d"/>
+              <path d="M203 65h7v7h-7zm10 0h7v7h-7z" fill="#30483b"/>
+              <path d="M215 79h8v4h-8z" fill="#f3bb91"/>
+              <path d="M80 61h5v-9h9v-8h9v11h8v8h5v18h-7v8H85v-8h-5z" fill="#795047"/>
+              <path d="M86 63h22v5h5v11h-8v6H89v-6h-5V68h2z" fill="#f88d83"/>
+              <path d="M91 66h8v4h-8zm9-22h9v6h-9z" fill="#fff0ad"/>
+            </svg>
+            <div class="flex min-h-25 items-center justify-between gap-2 px-4 py-4"><div><p class="text-xs font-bold text-[#3a644e]">休闲</p><h3 class="mt-1 text-lg font-black">像素贪吃蛇</h3></div><span class="shrink-0 rounded-md bg-[#f3edf6] px-2 py-1 text-[11px] font-bold text-[#665670]">待上架</span></div>
+          </article>
         </div>
-
-        <!-- 游戏卡片 4 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="勇者传说">
-          <div class="h-48 bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center">
-            <span class="text-6xl">⚔️</span>
-          </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">勇者传说</h3>
-            <p class="text-gray-600 text-sm mb-4">冒险 | RPG</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game4', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
+        <div id="no-results" hidden class="rounded-2xl border border-dashed border-[#d8c8dd] bg-[#fffdfa] px-5 py-10 text-center">
+          <p class="font-black">没有找到匹配的游戏</p>
+          <p class="mt-2 text-sm text-[#685e73]">试试其他关键词，或查看全部游戏。</p>
+          <button type="button" id="reset-filters" class="filter mt-4 min-h-9 cursor-pointer rounded-lg px-3 text-sm font-bold">清空搜索和分类</button>
         </div>
+      </section>
+    </main>
 
-        <!-- 游戏卡片 5 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="足球巨星">
-          <div class="h-48 bg-gradient-to-br from-yellow-400 to-green-400 flex items-center justify-center">
-            <span class="text-6xl">⚽</span>
-          </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">足球巨星</h3>
-            <p class="text-gray-600 text-sm mb-4">体育 | 多人</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game5', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
-        </div>
-
-        <!-- 游戏卡片 6 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="休闲消消乐">
-          <div class="h-48 bg-gradient-to-br from-pink-400 to-rose-400 flex items-center justify-center">
-            <span class="text-6xl">🎮</span>
-          </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">休闲消消乐</h3>
-            <p class="text-gray-600 text-sm mb-4">休闲 | 单人</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game6', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
-        </div>
-
-        <!-- 游戏卡片 7 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="策略战争">
-          <div class="h-48 bg-gradient-to-br from-gray-600 to-gray-800 flex items-center justify-center">
-            <span class="text-6xl">🎲</span>
-          </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">策略战争</h3>
-            <p class="text-gray-600 text-sm mb-4">策略 | 多人在线</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game7', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
-        </div>
-
-        <!-- 游戏卡片 8 -->
-        <div class="game-card bg-white rounded-lg overflow-hidden shadow-lg border-2 border-blue-100 hover:shadow-2xl transition hidden" data-name="音乐节拍">
-          <div class="h-48 bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center">
-            <span class="text-6xl">🎵</span>
-          </div>
-          <div class="p-4">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">音乐节拍</h3>
-            <p class="text-gray-600 text-sm mb-4">音乐 | 单人</p>
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition cursor-pointer"
-              onclick="window.open('https://example.com/game8', '_blank')"
-            >
-              立即游玩
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 底部信息 -->
-    <footer class="bg-blue-600 py-6 mt-12">
-      <div class="max-w-7xl mx-auto px-4 text-center text-white">
-        <p class="mb-1">© 2026 在线游戏门户</p>
-        <p class="text-sm text-blue-100">探索精彩游戏世界</p>
+    <footer class="border-t border-[#eae0d7]">
+      <div class="wrap mx-auto flex flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs text-[#685e73] sm:px-8">
+        <span class="font-bold">拾趣街机 <span class="font-normal">· 自制网页游戏收藏夹</span></span>
+        <a href="#top" class="rounded-sm font-bold hover:text-[#29213a]">返回顶部 <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
 
-    <!-- 搜索功能脚本 -->
     <script>
-      const searchInput = document.getElementById("searchInput");
-      const gameCards = document.querySelectorAll(".game-card");
+      const search = document.querySelector('#search-games');
+      const filters = [...document.querySelectorAll('#filters button')];
+      const cards = [...document.querySelectorAll('#game-grid article')];
+      const count = document.querySelector('#game-count');
+      const empty = document.querySelector('#no-results');
+      const grid = document.querySelector('#game-grid');
+      let category = 'all';
 
-      searchInput.addEventListener("input", function () {
-        const searchText = this.value.toLowerCase().trim();
+      function updateGames() {
+        const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        let visible = 0;
+        for (const card of cards) {
+          const keywords = card.dataset.keywords.toLowerCase();
+          const matches = (category === 'all' || card.dataset.category === category)
+            && terms.every(term => keywords.includes(term));
+          card.hidden = !matches;
+          if (matches) visible++;
+        }
+        for (const filter of filters) {
+          filter.setAttribute('aria-pressed', String(filter.dataset.category === category));
+        }
+        count.textContent = `共 ${visible} 款游戏`;
+        empty.hidden = visible !== 0;
+        grid.hidden = visible === 0;
+      }
 
-        gameCards.forEach((card) => {
-          const gameName = card.getAttribute("data-name").toLowerCase();
-
-          if (gameName.includes(searchText)) {
-            card.style.display = "block";
-          } else {
-            card.style.display = "none";
-          }
-        });
+      filters.forEach(filter => filter.addEventListener('click', () => {
+        category = filter.dataset.category;
+        updateGames();
+      }));
+      search.addEventListener('input', updateGames);
+      document.querySelector('#reset-filters').addEventListener('click', () => {
+        search.value = '';
+        category = 'all';
+        updateGames();
+        search.focus();
       });
+      window.addEventListener('pageshow', updateGames);
     </script>
   </body>
 </html>
